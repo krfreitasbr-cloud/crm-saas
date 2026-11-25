@@ -15,13 +15,12 @@
   button.sec { background: transparent; color: #2354cf; border: 1px solid #2354cf; margin-top: 8px; }
   #msg { margin-top: 12px; font-size: 14px; min-height: 20px; }
   .erro { color: #b3352b; }
-  .ok { color: #1f7a4d; }
 </style>
 </head>
 <body>
 <div class="card">
   <h1>CRM.IA</h1>
-  <p class="sub" id="titulo">Entrar na sua conta</p>
+  <p class="sub">Entrar na sua conta</p>
 
   <div id="formLogin">
     <label for="email">E-mail</label>
@@ -29,18 +28,6 @@
     <label for="senha">Senha</label>
     <input id="senha" type="password" autocomplete="current-password">
     <button id="btnEntrar">Entrar</button>
-    <button class="sec" id="btnIrCadastro">Criar conta</button>
-  </div>
-
-  <div id="formCadastro" hidden>
-    <label for="nomeCad">Seu nome</label>
-    <input id="nomeCad" autocomplete="name">
-    <label for="emailCad">E-mail</label>
-    <input id="emailCad" type="email" autocomplete="email">
-    <label for="senhaCad">Senha (mínimo 6 caracteres)</label>
-    <input id="senhaCad" type="password" autocomplete="new-password">
-    <button id="btnCadastrar">Criar conta</button>
-    <button class="sec" id="btnIrLogin">Já tenho conta</button>
   </div>
 
   <div id="logado" hidden>
@@ -48,7 +35,7 @@
     <button class="sec" id="btnSair">Sair</button>
   </div>
 
-  <div id="msg"></div>
+  <div id="msg" class="erro"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -59,51 +46,12 @@
 
   const $ = (id) => document.getElementById(id);
 
-  function aviso(texto, erro) {
-    $('msg').textContent = texto;
-    $('msg').className = erro ? 'erro' : 'ok';
-  }
-
-  function mostrar(tela) {
-    $('formLogin').hidden = tela !== 'login';
-    $('formCadastro').hidden = tela !== 'cadastro';
-    $('logado').hidden = tela !== 'logado';
-    $('titulo').textContent =
-      tela === 'cadastro' ? 'Criar sua conta' :
-      tela === 'logado' ? 'Conta ativa' : 'Entrar na sua conta';
-    aviso('');
-  }
-
-  $('btnIrCadastro').onclick = () => mostrar('cadastro');
-  $('btnIrLogin').onclick = () => mostrar('login');
-
   $('btnEntrar').onclick = async () => {
     const { error } = await sb.auth.signInWithPassword({
       email: $('email').value.trim(),
       password: $('senha').value
     });
-    if (error) aviso('E-mail ou senha incorretos.', true);
-  };
-
-  $('btnCadastrar').onclick = async () => {
-    const nome = $('nomeCad').value.trim();
-    const email = $('emailCad').value.trim();
-    const senha = $('senhaCad').value;
-    if (!nome || !email || senha.length < 6) {
-      aviso('Preencha todos os campos. A senha precisa ter pelo menos 6 caracteres.', true);
-      return;
-    }
-    const { error } = await sb.auth.signUp({
-      email: email,
-      password: senha,
-      options: { data: { nome: nome } }
-    });
-    if (error) {
-      aviso('Não foi possível criar a conta: ' + error.message, true);
-      return;
-    }
-    mostrar('login');
-    aviso('Conta criada. Confira seu e-mail, clique no link de confirmação e depois entre.');
+    if (error) $('msg').textContent = 'E-mail ou senha incorretos.';
   };
 
   $('btnSair').onclick = async () => {
@@ -113,9 +61,11 @@
   sb.auth.onAuthStateChange((_evento, session) => {
     if (session) {
       $('quem').textContent = 'Logado como ' + session.user.email;
-      mostrar('logado');
+      $('formLogin').hidden = true;
+      $('logado').hidden = false;
     } else {
-      mostrar('login');
+      $('formLogin').hidden = false;
+      $('logado').hidden = true;
     }
   });
 </script>
