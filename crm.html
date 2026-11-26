@@ -1,20 +1,22 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2</script>
+<script>
   document.documentElement.style.visibility = 'hidden';
-  (async () => {
-    try {
-      const SUPABASE_URL = 'https://upkvuljgrsubtumhwerv.supabase.co';
-      const SUPABASE_KEY = 'COLE_AQUI_A_MESMA_CHAVE_DO_INDEX_HTML';
-      const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const { data } = await sb.auth.getSession();
-      if (!data.session) { location.replace('index.html'); return; }
-    } catch (e) {
-      location.replace('index.html'); return;
+  const SUPABASE_URL = 'https://upkvuljgrsubtumhwerv.supabase.co';
+  const SUPABASE_KEY = 'COLE_AQUI_A_MESMA_CHAVE_DO_INDEX_HTML';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      document.documentElement.style.visibility = '';
+    } else {
+      location.replace('index.html');
     }
+  }).catch(() => {
+    document.body.innerHTML = '<p>Não foi possível verificar o login. Recarregue a página.</p>';
     document.documentElement.style.visibility = '';
-  })();
+  });
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
