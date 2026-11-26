@@ -60,9 +60,7 @@
 
   sb.auth.onAuthStateChange((_evento, session) => {
     if (session) {
-      $('quem').textContent = 'Logado como ' + session.user.email;
-      $('formLogin').hidden = true;
-      $('logado').hidden = false;
+      location.replace('crm.html');
     } else {
       $('formLogin').hidden = false;
       $('logado').hidden = true;
